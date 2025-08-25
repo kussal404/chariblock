@@ -11,8 +11,8 @@ export interface Charity {
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
   documents: {
-    govId: string;
-    approvalDoc: string;
+    gov_id: string;
+    approval_doc: string;
   };
   creator: {
     name: string;
@@ -40,7 +40,7 @@ export interface UserProfileData {
   profileType: 'donor' | 'charity';
 }
 
-// Mock data for when API is not available
+//Mock data for when API is not available
 const mockCharities: Charity[] = [
   {
     id: '1',
@@ -53,8 +53,8 @@ const mockCharities: Charity[] = [
     status: 'approved',
     createdAt: '2024-01-15T10:00:00Z',
     documents: {
-      govId: 'https://example.com/gov-id-1.pdf',
-      approvalDoc: 'https://example.com/approval-1.pdf',
+      gov_id: 'https://example.com/gov-id-1.pdf',
+      approval_doc: 'https://example.com/approval-1.pdf',
     },
     creator: {
       name: 'Water Foundation',
@@ -73,8 +73,8 @@ const mockCharities: Charity[] = [
     status: 'approved',
     createdAt: '2024-01-20T14:30:00Z',
     documents: {
-      govId: 'https://example.com/gov-id-2.pdf',
-      approvalDoc: 'https://example.com/approval-2.pdf',
+      gov_id: 'https://example.com/gov-id-2.pdf',
+      approval_doc: 'https://example.com/approval-2.pdf',
     },
     creator: {
       name: 'Education First',
@@ -93,8 +93,8 @@ const mockCharities: Charity[] = [
     status: 'approved',
     createdAt: '2024-01-25T09:15:00Z',
     documents: {
-      govId: 'https://example.com/gov-id-3.pdf',
-      approvalDoc: 'https://example.com/approval-3.pdf',
+      gov_id: 'https://example.com/gov-id-3.pdf',
+      approval_doc: 'https://example.com/approval-3.pdf',
     },
     creator: {
       name: 'Global Medical Relief',
@@ -113,8 +113,8 @@ const mockCharities: Charity[] = [
     status: 'pending',
     createdAt: '2024-02-01T16:45:00Z',
     documents: {
-      govId: 'https://example.com/gov-id-4.pdf',
-      approvalDoc: 'https://example.com/approval-4.pdf',
+      gov_id: 'https://example.com/gov-id-4.pdf',
+      approval_doc: 'https://example.com/approval-4.pdf',
     },
     creator: {
       name: 'Food Security Alliance',
@@ -211,8 +211,8 @@ static async createUserProfile(profileData: UserProfileData) {
         status: 'pending',
         createdAt: new Date().toISOString(),
         documents: {
-          govId: 'mock-gov-id-url',
-          approvalDoc: 'mock-approval-doc-url',
+          govId: charityData.govIdFile.name || 'gov_id',
+          approvalDoc: 'approval_doc',
         },
         creator: {
           name: charityData.creatorName,
@@ -226,6 +226,7 @@ static async createUserProfile(profileData: UserProfileData) {
  static async getCharities(): Promise<Charity[]> {
     try {
       return await this.makeRequest('/charities/');
+      return mockCharities;
     } catch (error) {
       // Return mock data when API is not available
       console.warn('API not available, using mock charity data');

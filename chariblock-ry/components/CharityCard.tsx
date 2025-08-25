@@ -78,7 +78,7 @@ export function CharityCard({ charity }: CharityCardProps) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open(charity.documents.govId, '_blank')}
+                onClick={() => window.open(charity.documents.gov_id, '_blank')}
                 className="text-xs"
               >
                 <FileText className="w-3 h-3 mr-1" />
@@ -87,7 +87,7 @@ export function CharityCard({ charity }: CharityCardProps) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open(charity.documents.approvalDoc, '_blank')}
+                onClick={() => window.open(charity.documents.approval_doc, '_blank')}
                 className="text-xs"
               >
                 <FileText className="w-3 h-3 mr-1" />

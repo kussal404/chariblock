@@ -48,3 +48,4 @@ def upload_to_ipfs(file):
     finally:
         # Clean up temporary file
         os.unlink(temp_file_path)
+        print(response.text)
