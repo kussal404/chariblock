@@ -1,0 +1,11 @@
+}// Get the contractconst CharityPlatform = await ethers.getContractFactory("CharityPlatform");const contract = await CharityPlatform.attach("0x5fbdb2315678afecb367f032d93f642f64180aa3");// Get signersconst [owner, user1, user2] = await ethers.getSigners();console.log("Owner:", owner.address);console.log("User1:", user1.address);console.log("User2:", user2.address);// Test the exact same parameterstry {  const tx = await contract.connect(user1).createCharity(    "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",    "Kushal",    "sssssssssss sjdjd djndjwnjjdwjdjndjwjd dwdwdpwdnwjfnqwnjfnjf",    "Environment",    ethers.parseEther("10")  );  console.log("Transaction hash:", tx.hash);  await tx.wait();  console.log("✅ Success!");} catch (error) {  console.log("❌ Error:", error.message);  console.log("Reason:", error.reason);}
+  console.log("✅ Success!");
+// Test the exact same parameters
+console.log("User2:", user2.address);
+console.log("User1:", user1.address);
+console.log("Owner:", owner.address);
+const [owner, user1, user2] = await ethers.getSigners();
+// Get signers
+const contract = await CharityPlatform.attach("0x5fbdb2315678afecb367f032d93f642f64180aa3");
+const CharityPlatform = await ethers.getContractFactory("CharityPlatform");
+// Get the contract
