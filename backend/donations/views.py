@@ -141,6 +141,7 @@ def verify_merkle_proof(request):
         donation_id = data.get('donation_id')
         charity_id = data.get('charity_id')
         proof_data = data.get('merkle_proof')
+        print("Received merkle data",data)
         
         if not all([donation_id, charity_id, proof_data]):
             return Response(
@@ -150,17 +151,18 @@ def verify_merkle_proof(request):
         
         # Verify the proof
         verification_result = verify_donation_inclusion(
-            donation_id, charity_id, proof_data
+            charity_id, proof_data
         )
-        
+        print("Verification result:  ",verification_result)
         return Response({
             'verification_result': verification_result,
             'donation_id': donation_id,
             'charity_id': charity_id,
-            'timestamp': timezone.now().isoformat()
+            'timestamp': timezone.now().isoformat() 
         })
         
     except Exception as e:
+        print(f"Error verifying Merkle proof: {str(e)}")
         return Response(
             {'error': f'Verification failed: {str(e)}'}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR

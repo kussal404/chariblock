@@ -69,13 +69,13 @@ export function useWeb3() {
     return web3Service.createCharityOnChain(charityWallet, name, description, category, targetAmount);
   }, [account]);
 
-  const getCharitiesFromChain = useCallback(async (): Promise<CharityStruct[]> => {
-    return web3Service.getAllCharitiesFromChain();
-  }, []);
+  // const getCharitiesFromChain = useCallback(async (): Promise<CharityStruct[]> => {
+  //   return web3Service.getAllCharitiesFromChain();
+  // }, []);
 
-  const getUserCharitiesFromChain = useCallback(async (userAddress: string): Promise<number[]> => {
-    return web3Service.getUserCharitiesFromChain(userAddress);
-  }, []);
+  // const getUserCharitiesFromChain = useCallback(async (userAddress: string): Promise<number[]> => {
+  //   return web3Service.getUserCharitiesFromChain(userAddress);
+  // }, []);
 
   const verifyCharityOnChain = useCallback(async (charityId: number, verified: boolean) => {
     if (!account) throw new Error('No account connected');
@@ -163,8 +163,8 @@ export function useWeb3() {
     createProfile,
     sendDonation,
     createCharityOnChain,
-    getCharitiesFromChain,
-    getUserCharitiesFromChain,
+    // getCharitiesFromChain,
+    // getUserCharitiesFromChain,
     verifyCharityOnChain,
   };
 }

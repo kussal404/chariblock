@@ -18,8 +18,7 @@ import {
   Hash,
   FileCheck
 } from 'lucide-react';
-import { apiService } from '@/lib/api';
-import { MerkleTree, merkleUtils, type MerkleProof } from '@/lib/merkle-tree';
+
 import { toast } from 'sonner';
 
 interface MerkleVerificationProps {
@@ -62,69 +61,173 @@ export function MerkleVerification({ donationId, charityId, onClose }: MerkleVer
     }
   };
 
-  // Verify a proof
-  const verifyProof = async (proofData?: any) => {
-    const proofToVerify = proofData || proof;
+  // // Verify a proof
+  // const verifyProof = async (proofData?: any) => {
+  //   const proofToVerify = proofData || proof;
     
-    if (!proofToVerify) {
-      toast.error('No proof to verify');
-      return;
-    }
+  //   if (!proofToVerify) {
+  //     toast.error('No proof to verify');
+  //     return;
+  //   }
 
-    setLoading(true);
-    try {
-      const response = await fetch('http://localhost:8000/api/donations/verify-merkle-proof/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          donation_id: proofToVerify.donation_id,
-          charity_id: proofToVerify.charity_id,
-          merkle_proof: proofToVerify.merkle_proof
-        }),
-      });
+  //   setLoading(true);
+  //   try {
+  //     const response = await fetch('http://localhost:8000/api/donations/verify-merkle-proof/', {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify({
+  //         donation_id: proofToVerify.donation_id,
+  //         charity_id: proofToVerify.charity_id,
+  //         merkle_proof: proofToVerify.merkle_proof
+  //       }),
+  //     });
 
-      if (!response.ok) {
-        throw new Error('Failed to verify proof');
-      }
+  //     if (!response.ok) {
+  //       throw new Error('Failed to verify proof');
+  //     }
 
-      const result = await response.json();
-      setVerificationResult(result);
+  //     const result = await response.json();
+  //     console.log('Verification result:', result);
+  //     setVerificationResult(result);
       
-      if (result.verification_result.verified) {
-        toast.success('Proof verified successfully! ✅');
-      } else {
-        toast.error('Proof verification failed! ❌');
-      }
-    } catch (error) {
-      console.error('Error verifying proof:', error);
-      toast.error('Failed to verify proof');
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     if (result.verification_result.verified) {
+  //       toast.success('Proof verified successfully! ✅');
+  //     } else {
+  //       toast.error('Proof verification failed! ❌');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error verifying proof:', error);
+  //     toast.error('Failed to verify proof');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
-  // Verify manual proof
-  const verifyManualProof = async () => {
-    if (!manualProof || !manualDonationId || !manualCharityId) {
-      toast.error('Please fill all fields');
+  // // Verify manual proof
+  // const verifyManualProof = async () => {
+  //   if (!manualProof || !manualDonationId || !manualCharityId) {
+  //     toast.error('Please fill all fields');
+  //     return;
+  //   }
+
+  //   try {
+  //     const proofData = JSON.parse(manualProof);
+  //     const manualProofData = {
+  //       donation_id: parseInt(manualDonationId),
+  //       charity_id: parseInt(manualCharityId),
+  //       merkle_proof: proofData
+  //     };
+
+  //     await verifyProof(manualProofData);
+  //   } catch (error) {
+  //     toast.error('Invalid proof format');
+  //   }
+  // };
+
+  type MerkleProof = {
+  root: string;
+  leaf: string;
+  index: number;
+  proof: string[];
+};
+
+const isMerkleProof = (obj: any): obj is MerkleProof =>
+  obj &&
+  typeof obj === "object" &&
+  typeof obj.root === "string" &&
+  typeof obj.leaf === "string" &&
+  Number.isInteger(obj.index) &&
+  Array.isArray(obj.proof);
+
+const normalizeManualInput = (input: any): MerkleProof | null => {
+  // Accept either: { merkle_proof: {...} } or just the {...} itself
+  const candidate = input && typeof input === "object" && "merkle_proof" in input
+    ? (input as any).merkle_proof
+    : input;
+
+  return isMerkleProof(candidate) ? candidate : null;
+};
+
+// Verify a proof
+const verifyProof = async (proofData?: {
+  donation_id: number;
+  charity_id: number;
+  merkle_proof: MerkleProof;
+}) => {
+  const proofToVerify = proofData || proof;
+
+  if (!proofToVerify) {
+    toast.error("No proof to verify");
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const response = await fetch("http://localhost:8000/api/donations/verify-merkle-proof/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(proofToVerify),
+    });
+
+    if (!response.ok) {
+      const text = await response.text(); // <-- see actual backend error
+      throw new Error(`Failed to verify proof: ${response.status} ${text}`);
+    }
+
+    const result = await response.json();
+    setVerificationResult(result);
+
+    if (result?.verification_result?.verified) {
+      toast.success("Proof verified successfully! ✅");
+    } else {
+      toast.error("Proof verification failed! ❌");
+    }
+  } catch (error) {
+    console.error("Error verifying proof:", error);
+    toast.error(error instanceof Error ? error.message : "Failed to verify proof");
+  } finally {
+    setLoading(false);
+  }
+};
+
+// Verify manual proof
+const verifyManualProof = async () => {
+  if (!manualProof || !manualDonationId || !manualCharityId) {
+    toast.error("Please fill all fields");
+    return;
+  }
+
+  const donationId = Number.parseInt(manualDonationId, 10);
+  const charityId = Number.parseInt(manualCharityId, 10);
+  if (!Number.isInteger(donationId) || !Number.isInteger(charityId)) {
+    toast.error("Donation ID and Charity ID must be integers");
+    return;
+  }
+
+  try {
+    // Ensure JSON with double quotes is pasted
+    const parsed = JSON.parse(manualProof.trim());
+
+    const merkleProof = normalizeManualInput(parsed);
+    if (!merkleProof) {
+      toast.error(
+        "Invalid proof format. Paste either a MerkleProof object or { \"merkle_proof\": { ... } }"
+      );
       return;
     }
 
-    try {
-      const proofData = JSON.parse(manualProof);
-      const manualProofData = {
-        donation_id: parseInt(manualDonationId),
-        charity_id: parseInt(manualCharityId),
-        merkle_proof: proofData
-      };
+    await verifyProof({
+      donation_id: donationId,
+      charity_id: charityId,
+      merkle_proof: merkleProof,
+    });
+  } catch (_err) {
+    toast.error("Invalid JSON. Use double quotes and no trailing commas.");
+  }
+};
 
-      await verifyProof(manualProofData);
-    } catch (error) {
-      toast.error('Invalid proof format');
-    }
-  };
 
   // Copy proof to clipboard
   const copyProof = () => {

@@ -17,7 +17,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { useWeb3 } from '@/hooks/useWeb3';
-import { apiService } from '@/lib/api';
+
 
 interface Donation {
   id: string;

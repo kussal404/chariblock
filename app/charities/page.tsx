@@ -19,7 +19,7 @@ export default function CharitiesPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('approved');
   const [pendingCharities, setPendingCharities] = useState<Charity[]>([]);
-
+  const [processingCharities, setProcessingCharities] = useState<Set<number>>(new Set());
   const categories = [
     'all',
     'Education',
@@ -50,49 +50,90 @@ export default function CharitiesPage() {
     loadCharities();
   }, []);
 
-  // Add this useEffect to set pending charities
+  // // Add this useEffect to set pending charities
   useEffect(() => {
     setPendingCharities(
       charities.filter(c => c.status === "approved" && !c.onChainId)
     );
   }, [charities]);
 
-  // Only process pendingCharities ONCE
+  // // Only process pendingCharities ONCE
+  // useEffect(() => {
+  //   if (pendingCharities.length === 0) return;
+
+  //   let isMounted = true;
+  //   async function processPendingCharities() {
+  //     for (const charity of pendingCharities) {
+  //       try {
+  //         const onChainId = await web3Service.createCharityOnChain(
+  //           charity.creator.wallet_address,
+  //           charity.name,
+  //           charity.description,
+  //           charity.category,
+  //           charity.targetAmount.toString()
+  //         );
+  //        await ApiService.updateCharityOnChainId(charity.id, onChainId);
+  //       console.log(`Created charity on-chain with ID: ${onChainId}`);
+
+  //       } catch (error) {
+  //         console.error("Failed to create charity on chain:", error);
+  //       }
+  //     }
+  //     // After processing, reload charities and clear pendingCharities
+  //     if (isMounted) {
+  //       const data = await ApiService.getCharities();
+  //       setCharities(data);
+  //       setFilteredCharities(data);
+  //       setPendingCharities([]); // Prevent repeated processing
+  //     }
+  //   }
+  //   processPendingCharities();
+
+  //   return () => {
+  //     isMounted = false;
+  //   };
+  // }, [pendingCharities]);
+
   useEffect(() => {
-    if (pendingCharities.length === 0) return;
+  if (pendingCharities.length === 0) return;
 
-    let isMounted = true;
-    async function processPendingCharities() {
-      for (const charity of pendingCharities) {
-        try {
-          const onChainId = await web3Service.createCharityOnChain(
-            charity.creator.wallet_address,
-            charity.name,
-            charity.description,
-            charity.category,
-            charity.targetAmount.toString()
-          );
-         await ApiService.updateCharityOnChainId(charity.id, onChainId);
-        console.log(`Created charity on-chain with ID: ${onChainId}`);
+  let isMounted = true;
 
-        } catch (error) {
-          console.error("Failed to create charity on chain:", error);
-        }
-      }
-      // After processing, reload charities and clear pendingCharities
-      if (isMounted) {
-        const data = await ApiService.getCharities();
-        setCharities(data);
-        setFilteredCharities(data);
-        setPendingCharities([]); // Prevent repeated processing
+  async function processPendingCharities() {
+    for (const charity of pendingCharities) {
+      if (processingCharities.has(Number(charity.id))) continue; // Skip if already processing
+      setProcessingCharities(prev => {
+        const newSet = new Set(prev);
+        newSet.add(Number(charity.id));
+        return newSet;
+      });
+
+      try {
+        const onChainId = await web3Service.createCharityOnChain(
+          charity.creator.wallet_address,
+          charity.name,
+          charity.description,
+          charity.category,
+          charity.targetAmount.toString()
+        );
+        await ApiService.updateCharityOnChainId(charity.id, onChainId);
+        console.log(`Charity created on chain with ID: ${onChainId}`);
+      } catch (error) {
+        console.error("Failed to create charity on chain:", error);
       }
     }
-    processPendingCharities();
 
-    return () => {
-      isMounted = false;
-    };
-  }, [pendingCharities]);
+    if (isMounted) {
+      const data = await ApiService.getCharities();
+      setCharities(data);
+      setFilteredCharities(data);
+    }
+  }
+
+  processPendingCharities();
+
+  return () => { isMounted = false; };
+}, [pendingCharities, processingCharities]);
 
   if (loading) {
     return (

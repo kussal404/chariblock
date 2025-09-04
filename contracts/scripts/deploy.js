@@ -40,7 +40,7 @@ async function main() {
   // Verify contract on Etherscan (if not localhost)
   if (hre.network.name !== "localhost" && hre.network.name !== "hardhat") {
     console.log("\nWaiting for block confirmations...");
-    await charityPlatform.deployTransaction.wait(6);
+    await charityPlatform.waitForDeployment();
     
     console.log("Verifying contract on Etherscan...");
     try {

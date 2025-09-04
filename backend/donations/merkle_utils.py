@@ -1,10 +1,9 @@
 """
 Merkle Tree Implementation for Donation Verification
-This allows users to cryptographically verify their donations are included
+
 """
 
 import hashlib
-import json
 from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
 from .models import Donation
@@ -190,7 +189,7 @@ def create_charity_merkle_tree(charity_id: int) -> Optional[DonationMerkleTree]:
         return None
 
 def verify_donation_inclusion(
-    donation_id: int,
+   
     charity_id: int,
     provided_proof: Dict
 ) -> Dict:
@@ -250,4 +249,4 @@ def get_donation_merkle_info(charity_id: int) -> Dict:
             'created_at': merkle_tree.donations[0].created_at.isoformat() if merkle_tree.donations else None
         }
     except Exception as e:
-        return {'error': str(e)}
+        return {'error': str(e)}         

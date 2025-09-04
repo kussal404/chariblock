@@ -9,6 +9,7 @@ import { Heart, Shield, Zap, Users, TrendingUp, ExternalLink } from 'lucide-reac
 import { CharityCard } from '@/components/CharityCard';
 import { ApiService, Charity } from '@/lib/api';
 import { useWeb3 } from '@/hooks/useWeb3';
+import { web3Service } from '@/lib/web3';
 
 export default function Home() {
   const [featuredCharities, setFeaturedCharities] = useState<Charity[]>([]);
@@ -19,6 +20,20 @@ export default function Home() {
     totalAmount: 0,
   });
   const { account, userProfile } = useWeb3();
+
+// In a global useEffect in page.tsx or App.tsx
+// useEffect(() => {
+//   const initWeb3 = async () => {
+//     try {
+//       await web3Service.connectWallet();
+//       web3Service.setupContractEventListeners();
+//     } catch (err) {
+//       console.error("Web3 initialization failed:", err);
+//     }
+//   };
+//   initWeb3();
+// }, []);
+
 
   useEffect(() => {
     const loadData = async () => {
